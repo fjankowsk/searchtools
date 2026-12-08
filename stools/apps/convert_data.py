@@ -637,6 +637,8 @@ def main():
 
             _corr = cross_correlate_2d(_chunk, impulse, mode="same")
             normcorr = np.where(local_norm > 1e-12, _corr / local_norm, 0.0)
+            # look at the absolute cross-correlation to find both signal and absorption
+            normcorr = np.abs(normcorr)
 
             print("Maximum cross-correlation: {0:.4f}".format(np.max(normcorr)))
             argmax = np.argmax(normcorr)
@@ -648,7 +650,7 @@ def main():
                 plot_data_2d(impulse, "template")
                 plot_data_2d(normcorr, "correlation", showmax=True)
 
-            if np.max(normcorr) > 0.1:
+            if np.max(normcorr) > 0.12:
                 # remove the time samples corresponding to the maximum sweep
                 # in the lowest frequency channel
                 # we remove the entire box, because neighboring samples are affected
