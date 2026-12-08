@@ -97,6 +97,14 @@ def parse_args():
         help="Remove the NenuFAR 6 minute analogue re-pointing jumps by cross-correlating with a 2D impulse template.",
     )
 
+    parser.add_argument(
+        "--zdot",
+        dest="zdot",
+        action="store_true",
+        default=False,
+        help="Apply the zdot zero-DM filter.",
+    )
+
     args = parser.parse_args()
 
     return args
@@ -689,6 +697,7 @@ def main():
             if args.plot:
                 plot_data_2d(data, "masked")
 
+        if args.zdot:
             # zdot
             data = zdot(data)
 
