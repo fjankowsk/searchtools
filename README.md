@@ -35,8 +35,8 @@ This program time-aligns and splices frequency sub-band data together. It works 
 
 ```console
 $ stools-convert-data -h
-usage: stools-convert-data [-h] [-m start end] [-o filename] [--plot] [--rfi] [--rmedian] [--tscrunch TSCRUNCH]
-                           [--2dcorr]
+usage: stools-convert-data [-h] [-m start end] [-o filename] [--plot] [--rfi] [--rmedian] [--tscrunch TSCRUNCH] [--2dcorr]
+                           [--zdot]
                            file
 
 Convert PSRFITS to SIGPROC filterbank data.
@@ -47,17 +47,18 @@ positional arguments:
 optional arguments:
   -h, --help            show this help message and exit
   -m start end, --mask start end
-                        Mask the static frequency range given in MHz from start to end inclusive. Can use several times
-                        to specify multiple frequency ranges. (default: None)
+                        Mask the static frequency range given in MHz from start to end inclusive. Can use several times to
+                        specify multiple frequency ranges. (default: None)
   -o filename, --output filename
                         Name of the output SIGPROC filerbank file. (default: converted.fil)
   --plot                Display the data at each step. (default: False)
   --rfi                 Perform RFI excision. (default: False)
-  --rmedian             Remove a running median from the data in each channel to flatten the baseline and bandpass.
-                        (default: False)
+  --rmedian             Remove a running median from the data in each channel to flatten the baseline and bandpass. (default:
+                        False)
   --tscrunch TSCRUNCH   Decimate the data in time by this factor. (default: None)
-  --2dcorr              Remove the NenuFAR 6 minute analogue re-pointing jumps by cross-correlating with a 2D impulse
-                        template. (default: False)
+  --2dcorr              Remove the NenuFAR 6 minute analogue re-pointing jumps by cross-correlating with a 2D impulse template.
+                        (default: False)
+  --zdot                Apply the zdot zero-DM filter. (default: False)
 ```
 
 ```console
