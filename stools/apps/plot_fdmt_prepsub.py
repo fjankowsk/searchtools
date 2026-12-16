@@ -276,13 +276,14 @@ def main():
 
     # add contour to make significant peaks easier visible
     levels = np.linspace(0.5, 0.95, 5) * np.max(snr2d)
-    axs[4].contour(
+    axs[4].contourf(
         snr2d,
         levels=levels,
         cmap="Reds",
-        # linewidths=1.2,
         origin="lower",
         extent=extent,
+        alpha=0.25,
+        antialiased=True,
     )
 
     axs[4].set_ylabel("Trial DM")
