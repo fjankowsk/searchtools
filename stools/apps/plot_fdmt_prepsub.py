@@ -219,7 +219,7 @@ def main():
         figsize=figsize,
         nrows=6,
         ncols=1,
-        sharex=True,
+        sharex=False,
         sharey=False,
         gridspec_kw={
             "height_ratios": [0.2, 0.2, 0.2, 0.2, 1, 0.1],
@@ -234,12 +234,16 @@ def main():
 
     axs[1].plot(plot_range, total[total.shape[0] // 2, :], color="black", zorder=3)
     axs[1].set_ylabel("{0:.1f} DM".format(dms[len(dms) // 2]))
+    axs[1].sharex(axs[0])
 
     axs[2].plot(plot_range, total[0, :], color="black", zorder=3)
     axs[2].set_ylabel("{0:.1f} DM".format(dms[0]))
+    axs[2].sharex(axs[0])
 
     _ampmax = np.max(total, axis=0)
     axs[3].plot(plot_range, _ampmax, color="C0", zorder=3)
+    axs[3].set_ylabel("Max amp.")
+    axs[3].sharex(axs[0])
 
     bin_width_x = tsamp
     bin_width_y = abs(dms[1] - dms[0])
@@ -285,6 +289,7 @@ def main():
 
     axs[4].set_xlabel("Time (s)")
     axs[4].set_ylabel("Trial DM")
+    axs[4].sharex(axs[0])
 
     fig.align_ylabels()
 
