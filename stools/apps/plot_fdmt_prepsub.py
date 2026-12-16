@@ -270,6 +270,17 @@ def main():
 
     fig.colorbar(_imshow, ax=axs[4], label="S/N", shrink=0.8, pad=0.02)
 
+    # add contour to make significant peaks easier visible
+    levels = np.linspace(0.5, 0.95, 5) * np.max(snr2d)
+    axs[4].contour(
+        snr2d,
+        levels=levels,
+        colors="plasma",
+        linewidths=1.2,
+        origin="lower",
+        extent=extent,
+    )
+
     axs[4].set_xlabel("Time (s)")
     axs[4].set_ylabel("Trial DM")
 
