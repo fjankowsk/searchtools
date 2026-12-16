@@ -305,6 +305,7 @@ def main():
 
     while t1 < plot_range[-1]:
         axs[4].set_xlim(t0, t1)
+        fig.canvas.draw()
         fig.savefig(f"candidate_fdmt_start_{t0:.1f}s.png", bbox_inches="tight", dpi=300)
         t0 = t1
         t1 = t0 + window
