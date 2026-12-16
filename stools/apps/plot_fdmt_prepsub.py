@@ -249,7 +249,7 @@ def main():
 
     # convert to s/n
     _mean = np.mean(total)
-    _rstd = get_robust_std(total)
+    _rstd = get_robust_std(total, axis=None)
     snr2d = (total - _mean) / _rstd
 
     extent = (
@@ -268,7 +268,7 @@ def main():
         snr2d, cmap="Greys", aspect="auto", extent=extent, origin="lower", norm=norm
     )
 
-    fig.colorbar(_imshow, ax=axs[4], label="S/N")
+    fig.colorbar(_imshow, ax=axs[4], label="S/N", shrink=0.8, pad=0.02)
 
     axs[4].set_xlabel("Time (s)")
     axs[4].set_ylabel("Trial DM")
