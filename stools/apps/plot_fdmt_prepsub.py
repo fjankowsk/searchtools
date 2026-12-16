@@ -222,7 +222,7 @@ def main():
         sharex=False,
         sharey=False,
         gridspec_kw={
-            "height_ratios": [0.2, 0.2, 0.2, 0.2, 1, 0.1],
+            "height_ratios": [0.2, 0.2, 0.2, 0.2, 1, 0.08],
             "hspace": 0,
         },
     )
@@ -272,9 +272,7 @@ def main():
         snr2d, cmap="Greys", aspect="auto", extent=extent, origin="lower", norm=norm
     )
 
-    fig.colorbar(
-        _im, cax=axs[5], label="S/N", orientation="horizontal", shrink=0.8, pad=0.02
-    )
+    fig.colorbar(_im, cax=axs[5], orientation="horizontal")
 
     # add contour to make significant peaks easier visible
     levels = np.linspace(0.5, 0.95, 5) * np.max(snr2d)
@@ -282,14 +280,16 @@ def main():
         snr2d,
         levels=levels,
         cmap="Reds",
-        linewidths=1.2,
+        # linewidths=1.2,
         origin="lower",
         extent=extent,
     )
 
-    axs[4].set_xlabel("Time (s)")
     axs[4].set_ylabel("Trial DM")
     axs[4].sharex(axs[0])
+
+    axs[5].set_xlabel("Time (s)")
+    axs[5].set_ylabel("S/N")
 
     fig.align_ylabels()
 
