@@ -300,16 +300,14 @@ def main():
 
     # step through the data
     window = 30.0  # seconds
-    w_samp = window / tsamp
+    t0 = 0
+    t1 = t0 + window
 
-    x0 = 0
-    x1 = x0 + w_samp
-
-    while x1 < total.shape[1]:
-        axs[4].set_xlim(x0, x1)
-        fig.savefig(f"candidate_fdmt_window_{i:03d}.png", bbox_inches="tight", dpi=300)
-        x0 = x1
-        x1 = x0 + w_samp
+    while t1 < plot_range[-1]:
+        axs[4].set_xlim(t0, t1)
+        fig.savefig(f"candidate_fdmt_window_{t0:.1f}.png", bbox_inches="tight", dpi=300)
+        t0 = t1
+        t1 = t0 + window
 
     if not args.output:
         plt.show()
