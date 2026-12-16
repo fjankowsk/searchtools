@@ -275,7 +275,7 @@ def main():
     axs[4].contour(
         snr2d,
         levels=levels,
-        colors="Reds",
+        cmap="Reds",
         linewidths=1.2,
         origin="lower",
         extent=extent,
