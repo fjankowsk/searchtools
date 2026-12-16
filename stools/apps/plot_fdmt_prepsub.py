@@ -275,14 +275,13 @@ def main():
     fig.colorbar(_im, cax=axs[5], orientation="horizontal")
 
     # add contour to make significant peaks easier visible
-    levels = np.linspace(0.5, 0.95, 5) * np.max(snr2d)
-    axs[4].contourf(
+    levels = np.linspace(0.5, 0.95, 6) * np.max(snr2d)
+    axs[4].contour(
         snr2d,
         levels=levels,
-        cmap="Reds",
+        cmap="viridis",
         origin="lower",
         extent=extent,
-        alpha=0.25,
         antialiased=True,
     )
 
@@ -296,7 +295,21 @@ def main():
 
     fig.tight_layout()
 
+    # entire timeline
     fig.savefig("candidate_fdmt_timeline.png", bbox_inches="tight", dpi=300)
+
+    # step through the data
+    window = 30.0  # seconds
+    w_samp = window / tsamp
+
+    x0 = 0
+    x1 = x0 + w_samp
+
+    while x1 < total.shape[1]:
+        axs[4].set_xlim(x0, x1)
+        fig.savefig(f"candidate_fdmt_window_{i:03d}.png", bbox_inches="tight", dpi=300)
+        x0 = x1
+        x1 = x0 + w_samp
 
     if not args.output:
         plt.show()
