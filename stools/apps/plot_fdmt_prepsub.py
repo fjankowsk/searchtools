@@ -238,9 +238,8 @@ def main():
     axs[2].plot(plot_range, total[0, :], color="black", zorder=3)
     axs[2].set_ylabel("{0:.1f} DM".format(dms[0]))
 
-    ampmax = np.max(total, axis=0)
-
-    axs[3].plot(plot_range, ampmax, color="C0", zorder=3)
+    _ampmax = np.max(total, axis=0)
+    axs[3].plot(plot_range, _ampmax, color="C0", zorder=3)
 
     bin_width_x = tsamp
     bin_width_y = abs(dms[1] - dms[0])
@@ -248,20 +247,25 @@ def main():
     # check that the dm step is always the same
     assert np.all(np.isclose(np.abs(np.diff(dms)), bin_width_y))
 
+    # convert to s/n
+    _mean = np.mean(total)
+    _rstd = get_robust_std(total)
+    snr2d = (total - _mean) / _rstd
+
     extent = (
         0 - 0.5 * bin_width_x,
-        (total.shape[1] - 1) * bin_width_x + 0.5 * bin_width_x,
+        (snr2d.shape[1] - 1) * bin_width_x + 0.5 * bin_width_x,
         dms[0] - 0.5 * bin_width_y,
         dms[-1] + 0.5 * bin_width_y,
     )
 
     # colour scale selection
-    vmin = np.min(total)
-    vmax = 0.75 * np.max(total)
+    vmin = np.min(snr2d)
+    vmax = 0.75 * np.max(snr2d)
     norm = mcolors.Normalize(vmin=vmin, vmax=vmax, clip=True)
 
     _imshow = axs[4].imshow(
-        total, cmap="Greys", aspect="auto", extent=extent, origin="lower", norm=norm
+        snr2d, cmap="Greys", aspect="auto", extent=extent, origin="lower", norm=norm
     )
 
     fig.colorbar(_imshow, ax=axs[4], label="S/N")
