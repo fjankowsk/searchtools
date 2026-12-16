@@ -217,12 +217,12 @@ def main():
 
     fig, axs = plt.subplots(
         figsize=figsize,
-        nrows=5,
+        nrows=6,
         ncols=1,
         sharex=True,
         sharey=False,
         gridspec_kw={
-            "height_ratios": [0.2, 0.2, 0.2, 0.2, 1],
+            "height_ratios": [0.2, 0.2, 0.2, 0.2, 1, 0.1],
             "hspace": 0,
         },
     )
@@ -264,18 +264,18 @@ def main():
     vmax = 0.75 * np.max(snr2d)
     norm = mcolors.Normalize(vmin=vmin, vmax=vmax, clip=True)
 
-    _imshow = axs[4].imshow(
+    _im = axs[4].imshow(
         snr2d, cmap="Greys", aspect="auto", extent=extent, origin="lower", norm=norm
     )
 
-    fig.colorbar(_imshow, ax=axs[4], label="S/N", shrink=0.8, pad=0.02)
+    fig.colorbar(_im, cax=axs[5], label="S/N", shrink=0.8, pad=0.02)
 
     # add contour to make significant peaks easier visible
     levels = np.linspace(0.5, 0.95, 5) * np.max(snr2d)
     axs[4].contour(
         snr2d,
         levels=levels,
-        colors="plasma",
+        colors="Reds",
         linewidths=1.2,
         origin="lower",
         extent=extent,
