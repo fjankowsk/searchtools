@@ -268,7 +268,9 @@ def main():
         snr2d, cmap="Greys", aspect="auto", extent=extent, origin="lower", norm=norm
     )
 
-    fig.colorbar(_im, cax=axs[5], label="S/N", shrink=0.8, pad=0.02)
+    fig.colorbar(
+        _im, cax=axs[5], label="S/N", orientation="horizontal", shrink=0.8, pad=0.02
+    )
 
     # add contour to make significant peaks easier visible
     levels = np.linspace(0.5, 0.95, 5) * np.max(snr2d)
