@@ -296,7 +296,7 @@ def main():
     fig.tight_layout()
 
     # entire timeline
-    fig.savefig("candidate_fdmt_timeline.png", bbox_inches="tight", dpi=300)
+    fig.savefig("candidate_fdmt_all.png", bbox_inches="tight", dpi=300)
 
     # step through the data
     window = 30.0  # seconds
