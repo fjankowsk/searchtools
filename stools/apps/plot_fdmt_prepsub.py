@@ -311,6 +311,9 @@ def main():
         t1 = t0 + window
 
     if not args.output:
+        # reset zoom for interactive display
+        axs[4].set_xlim(0, plot_range[-1])
+        fig.canvas.draw()
         plt.show()
 
     print("All done.")
