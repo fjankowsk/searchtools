@@ -260,9 +260,11 @@ def main():
     vmax = 0.75 * np.max(total)
     norm = mcolors.Normalize(vmin=vmin, vmax=vmax, clip=True)
 
-    axs[4].imshow(
+    _imshow = axs[4].imshow(
         total, cmap="Greys", aspect="auto", extent=extent, origin="lower", norm=norm
     )
+
+    fig.colorbar(_imshow, ax=axs[4], label="S/N")
 
     axs[4].set_xlabel("Time (s)")
     axs[4].set_ylabel("Trial DM")
