@@ -253,7 +253,7 @@ def main():
 
     _ampmax = np.max(total, axis=0)
     axs[3].plot(plot_range, _ampmax, color="C0", zorder=3)
-    axs[3].set_ylabel("Max amp.")
+    axs[3].set_ylabel("Max")
     axs[3].sharex(axs[0])
 
     bin_width_x = tsamp
