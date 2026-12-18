@@ -121,7 +121,7 @@ def check_args(args):
         The commandline arguments.
     """
 
-    # sanity check freqeuncy mask
+    # frequency mask
     if args.mask is not None:
         for item in args.mask:
             if item[0] > 0 and item[1] > 0 and item[0] < item[1]:

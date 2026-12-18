@@ -6,11 +6,11 @@
 import argparse
 import glob
 import os.path
+import sys
 
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 import numpy as np
-import pandas as pd
 from presto import infodata
 from scipy.ndimage import uniform_filter1d
 from tqdm import tqdm
@@ -31,6 +31,15 @@ def parse_args():
     parser = argparse.ArgumentParser(
         description="Plot a DM trial - time diagram from PRESTO's prepsubband output.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    )
+
+    parser.add_argument(
+        "-c",
+        "--convolve",
+        type=int,
+        dest="convolve",
+        default=None,
+        help="Convolve the time series with a boxcar kernel of this width in samples.",
     )
 
     parser.add_argument(
@@ -72,8 +81,28 @@ def parse_args():
     return args
 
 
+def check_args(args):
+    """
+    Sanity check the commandline arguments.
+
+    Parameters
+    ----------
+    args: populated namespace
+        The commandline arguments.
+    """
+
+    # convolve
+    if args.convolve is not None:
+        if args.convolve >= 2:
+            pass
+        else:
+            print(f"Convolve setting invalid: {args.convolve}")
+            sys.exit(1)
+
+
 def main():
     args = parse_args()
+    check_args(args)
 
     # exclude the zerodm files
     all_files = glob.glob("prepsub_DM*.dat")
@@ -110,8 +139,9 @@ def main():
         # subtract a running median from each time series
         _temp -= running_median(_temp, params=rparams)
 
-        # boxcar convolve
-        _temp = uniform_filter1d(_temp, size=4, mode="nearest")
+        if args.convolve is not None:
+            # boxcar convolve
+            _temp = uniform_filter1d(_temp, size=args.convolve, mode="nearest")
 
         total[i, :] = _temp
 
