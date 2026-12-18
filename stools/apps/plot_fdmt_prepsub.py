@@ -156,6 +156,7 @@ def main():
         axs[i].set_ylabel("{0:.1f} DM".format(dms[idx]))
         if i > 0:
             axs[i].sharex(axs[0])
+            axs[i].sharey(axs[0])
 
     _ampmax = np.max(total, axis=0)
     axs[3].plot(plot_range, _ampmax, color="C0", zorder=3)
