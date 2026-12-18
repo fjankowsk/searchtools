@@ -671,7 +671,9 @@ def main():
                 plot_data_2d(data, "data")
                 plot_data_2d(impulse, "template")
                 plot_data_2d(normcorr, "correlation", showmax=True)
-                plot_data_2d(data, "template overplotted", template=impulse)
+                _shift = gulp // 2 - idx_middle
+                _impulse_shifted = np.roll(impulse.copy(), _shift, axis=1)
+                plot_data_2d(data, "template overplotted", template=_impulse_shifted)
 
             if np.max(normcorr) > 0.12:
                 # remove the time samples corresponding to the maximum sweep
