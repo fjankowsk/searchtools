@@ -669,7 +669,7 @@ def main():
             idx_middle = argmax[1]
 
             snr_corr = np.max(normcorr) / get_robust_std(normcorr, axis=None)
-            print(f"Correlation S/N: {snr_corr:2f}")
+            print(f"Correlation S/N: {snr_corr:.2f}")
 
             if args.plot:
                 plot_data_2d(data, "data")
