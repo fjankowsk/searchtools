@@ -11,8 +11,9 @@ import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 import numpy as np
 import pandas as pd
-from tqdm import tqdm
 from presto import infodata
+from scipy.ndimage import uniform_filter1d
+from tqdm import tqdm
 
 from stools.stats import get_robust_std, running_median
 
@@ -108,6 +109,9 @@ def main():
 
         # subtract a running median from each time series
         _temp -= running_median(_temp, params=rparams)
+
+        # boxcar convolve
+        _temp = uniform_filter1d(_temp, size=4, mode="nearest")
 
         total[i, :] = _temp
 
