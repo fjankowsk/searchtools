@@ -16,7 +16,7 @@ from your import Your
 from your.formats.filwriter import make_sigproc_object
 
 from stools.cc2d import cross_correlate_2d
-from stools.stats import get_robust_std
+from stools.stats import get_robust_std, running_median
 
 
 def parse_args():
@@ -129,46 +129,6 @@ def check_args(args):
             else:
                 print(f"Mask frequencies are invalid: {item[0]}, {item[1]}")
                 sys.exit(1)
-
-
-def running_median(t_data, params):
-    """
-    Calculate a running median across the data.
-
-    Parameters
-    ----------
-    t_data: ~np.array
-        The data to be analysed.
-    params: dict
-        Additional parameters for the processing.
-
-    Returns
-    -------
-    rmedian: ~np.array
-        The running median.
-    """
-
-    data = np.copy(t_data)
-
-    if "window" in params:
-        window = params["window"]
-    else:
-        window = 20
-
-    if "win_type" in params:
-        win_type = params["win_type"]
-    else:
-        win_type = None
-
-    df = pd.DataFrame(data, columns=["data"])
-    rmedian = (
-        df["data"]
-        .rolling(center=True, min_periods=1, window=window, win_type=win_type)
-        .median()
-        .to_numpy()
-    )
-
-    return rmedian
 
 
 def plot_data_1d(data, title):
