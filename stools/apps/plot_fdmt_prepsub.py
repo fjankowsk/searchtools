@@ -146,17 +146,33 @@ def main():
 
     idxs = [total.shape[0] - 1, total.shape[0] // 2, 0]
 
+    min_y = 0
+    max_y = 0
+
     for i, idx in enumerate(idxs):
         # convert to s/n
         _mean = np.mean(total[idx, :])
         _rstd = get_robust_std(total[idx, :], axis=None)
         snr1d = (total[idx, :] - _mean) / _rstd
 
+        _min_y = np.min(snr1d)
+        _max_y = np.max(snr1d)
+
+        if _min_y < min_y:
+            min_y = _min_y
+
+        if _max_y > max_y:
+            max_y = _max_y
+
         axs[i].plot(plot_range, snr1d, color="black", zorder=3)
         axs[i].set_ylabel("{0:.1f} DM".format(dms[idx]))
         if i > 0:
             axs[i].sharex(axs[0])
             axs[i].sharey(axs[0])
+
+    _pad = 0.05 * (max_y - min_y)
+    assert _pad >= 0
+    axs[0].set_ylim(min_y - _pad, max_y + _pad)
 
     _ampmax = np.max(total, axis=0)
     axs[3].plot(plot_range, _ampmax, color="C0", zorder=3)
