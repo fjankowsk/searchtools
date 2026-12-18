@@ -31,6 +31,15 @@ def parse_args():
     )
 
     parser.add_argument(
+        "-l",
+        "--loop",
+        dest="loop",
+        action="store_true",
+        default=False,
+        help="Loop over the data in the time domain and output the individual dynamic spectra.",
+    )
+
+    parser.add_argument(
         "-o",
         "--output",
         dest="output",
@@ -298,17 +307,20 @@ def main():
     # entire timeline
     fig.savefig("candidate_fdmt_all.png", bbox_inches="tight", dpi=300)
 
-    # step through the data
-    window = 30.0  # seconds
-    t0 = 0
-    t1 = t0 + window
-
-    while t1 < plot_range[-1]:
-        axs[4].set_xlim(t0, t1)
-        fig.canvas.draw()
-        fig.savefig(f"candidate_fdmt_start_{t0:.1f}s.png", bbox_inches="tight", dpi=300)
-        t0 = t1
+    if args.loop:
+        # step through the data
+        window = 30.0  # seconds
+        t0 = 0
         t1 = t0 + window
+
+        while t1 < plot_range[-1]:
+            axs[4].set_xlim(t0, t1)
+            fig.canvas.draw()
+            fig.savefig(
+                f"candidate_fdmt_start_{t0:.1f}s.png", bbox_inches="tight", dpi=300
+            )
+            t0 = t1
+            t1 = t0 + window
 
     if not args.output:
         # reset zoom for interactive display
