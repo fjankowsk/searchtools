@@ -113,13 +113,13 @@ def main():
         dms[i] = info.DM
 
     # subtract a running median from each time series
-    _df = pd.DataFrame(total, copy=False)
+    _df = pd.DataFrame(total.T, copy=False)
     _rmedian = (
         _df.rolling(center=True, min_periods=1, window=rparams["window"])
-        .median()
+        .median(engine="numba", engine_kwargs={"parallel": True})
         .to_numpy()
     )
-    total -= _rmedian.astype(np.float32)
+    total -= _rmedian.T
 
     # sort by increasing dm
     _idxs = np.argsort(dms)
