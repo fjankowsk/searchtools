@@ -279,7 +279,7 @@ def main():
         samples_left -= gulp
         pbar.update(sstart - pbar.n)
 
-    pbar.update(0)
+    pbar.update(gnsamp - pbar.n)
     pbar.close()
 
     print("All done.")

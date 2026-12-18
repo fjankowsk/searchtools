@@ -261,7 +261,9 @@ def main():
         window = 30.0  # seconds
         t0 = 0
         t1 = t0 + window
-        pbar = tqdm(total=plot_range[-1])
+        pbar = tqdm(
+            total=plot_range[-1], bar_format="{l_bar}{bar}| {n:.0f}/{total:.0f}"
+        )
 
         while t1 < plot_range[-1]:
             axs[4].set_xlim(t0, t1)
