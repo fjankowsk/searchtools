@@ -16,6 +16,7 @@ from your import Your
 from your.formats.filwriter import make_sigproc_object
 
 from stools.cc2d import cross_correlate_2d
+from stools.stats import get_robust_std
 
 
 def parse_args():
@@ -666,6 +667,9 @@ def main():
             argmax = np.argmax(normcorr)
             argmax = np.unravel_index(argmax, normcorr.shape)
             idx_middle = argmax[1]
+
+            snr_corr = np.max(normcorr) / get_robust_std(normcorr, axis=None)
+            print(f"Correlation S/N: {snr_corr:2f}")
 
             if args.plot:
                 plot_data_2d(data, "data")
