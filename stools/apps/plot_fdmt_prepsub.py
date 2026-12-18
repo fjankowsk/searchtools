@@ -262,7 +262,8 @@ def main():
         t0 = 0
         t1 = t0 + window
         pbar = tqdm(
-            total=plot_range[-1], bar_format="{l_bar}{bar}| {n:.0f}/{total:.0f}"
+            total=plot_range[-1],
+            bar_format="{l_bar}{bar}| {n:.0f}/{total:.0f} [{elapsed}<{remaining}, {rate}]",
         )
 
         while t1 < plot_range[-1]:
