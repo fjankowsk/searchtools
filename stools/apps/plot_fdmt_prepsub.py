@@ -141,7 +141,7 @@ def main():
     print(f"Running median window length: {args.window} s")
     rparams = {"window": int(np.ceil(args.window / tsamp))}
 
-    dms = []
+    dms = np.empty(len(files), dtype=np.float64)
 
     for i, file in enumerate(tqdm(files)):
         _temp = np.fromfile(file, dtype=np.float32)
@@ -154,10 +154,9 @@ def main():
         # save dm
         info_file = os.path.splitext(file)[0] + ".inf"
         info = infodata.infodata(info_file)
-        dms.append(info.DM)
+        dms[i] = info.DM
 
     # sort by increasing dm
-    dms = np.array(dms)
     _idxs = np.argsort(dms)
     dms = dms[_idxs]
     total = total[_idxs, :]
