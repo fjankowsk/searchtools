@@ -131,6 +131,14 @@ def main():
     print(f"Running median window length: {args.window} s")
     rparams = {"window": int(np.ceil(args.window / tsamp))}
 
+    # boxcar convolution kernel
+    if args.convolve is not None:
+        print(
+            "Boxcar convolution kernel width: {1:.2f} ms ({0} samples)".format(
+                args.convolve, args.convolve * tsamp * 1e3
+            )
+        )
+
     dms = np.empty(len(files), dtype=np.float64)
 
     for i, file in enumerate(tqdm(files)):
