@@ -185,9 +185,20 @@ def plot_data_1d(data, title):
     fig.tight_layout()
 
 
-def plot_data_2d(data, title, showmax=False):
+def plot_data_2d(data, title, showmax=False, template=None):
     """
     Display the 2D data.
+
+    Parameters
+    ----------
+    data: ~np.array
+        The input data to be plotted.
+    title: str
+        The title of the figure.
+    showmax: bool (default: False)
+        Whether to highlight the maximum of the data.
+    template: ~np.array (default: None)
+        Overplot a second 2D array onto the first.
     """
 
     fig = plt.figure()
@@ -195,12 +206,15 @@ def plot_data_2d(data, title, showmax=False):
 
     im = ax.imshow(data, aspect="auto", cmap="Greys", origin="upper")
 
+    if template is not None:
+        ax.imshow(template, aspect="auto", cmap="Reds", origin="upper", alpha=0.3)
+
     if showmax:
         argmax = np.argmax(data)
         argmax = np.unravel_index(argmax, data.shape)
         ax.scatter(argmax[1], argmax[0], marker="*", color="tab:red", zorder=7)
 
-    cbar = plt.colorbar(im, ax=ax, location="right")
+    plt.colorbar(im, ax=ax, location="right")
 
     ax.set_xlabel("Time sample")
     ax.set_ylabel("Frequency channel")
@@ -657,6 +671,7 @@ def main():
                 plot_data_2d(data, "data")
                 plot_data_2d(impulse, "template")
                 plot_data_2d(normcorr, "correlation", showmax=True)
+                plot_data_2d(data, "template overplotted", template=impulse)
 
             if np.max(normcorr) > 0.12:
                 # remove the time samples corresponding to the maximum sweep
