@@ -241,7 +241,12 @@ def main():
     idxs = [total.shape[0] - 1, total.shape[0] // 2, 0]
 
     for i, idx in enumerate(idxs):
-        axs[i].plot(plot_range, total[idx, :], color="black", zorder=3)
+        # convert to s/n
+        _mean = np.mean(total[idx, :])
+        _rstd = get_robust_std(total[idx, :], axis=None)
+        snr1d = (total[idx, :] - _mean) / _rstd
+
+        axs[i].plot(plot_range, snr1d, color="black", zorder=3)
         axs[i].set_ylabel("{0:.1f} DM".format(dms[idx]))
         if i > 0:
             axs[i].sharex(axs[0])
