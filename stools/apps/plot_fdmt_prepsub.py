@@ -71,6 +71,46 @@ def parse_args():
     return args
 
 
+def running_median(t_data, params):
+    """
+    Calculate a running median across the data.
+
+    Parameters
+    ----------
+    t_data: ~np.array
+        The data to be analysed.
+    params: dict
+        Additional parameters for the processing.
+
+    Returns
+    -------
+    rmedian: ~np.array
+        The running median.
+    """
+
+    data = np.copy(t_data)
+
+    if "window" in params:
+        window = params["window"]
+    else:
+        window = 20
+
+    if "win_type" in params:
+        win_type = params["win_type"]
+    else:
+        win_type = None
+
+    df = pd.DataFrame(data, columns=["data"])
+    rmedian = (
+        df["data"]
+        .rolling(center=True, min_periods=1, window=window, win_type=win_type)
+        .median()
+        .to_numpy()
+    )
+
+    return rmedian
+
+
 def main():
     args = parse_args()
 
@@ -101,27 +141,23 @@ def main():
     print(f"Running median window length: {args.window} s")
     rparams = {"window": int(np.ceil(args.window / tsamp))}
 
-    dms = np.empty(len(files))
+    dms = []
 
     for i, file in enumerate(tqdm(files)):
         _temp = np.fromfile(file, dtype=np.float32)
+
+        # subtract a running median from each time series
+        _temp -= running_median(_temp, params=rparams)
+
         total[i, :] = _temp
 
         # save dm
         info_file = os.path.splitext(file)[0] + ".inf"
         info = infodata.infodata(info_file)
-        dms[i] = info.DM
-
-    # subtract a running median from each time series
-    _df = pd.DataFrame(total, copy=False)
-    _rmedian = (
-        _df.rolling(center=True, min_periods=1, window=rparams["window"])
-        .median()
-        .to_numpy()
-    )
-    total -= _rmedian.astype(np.float32)
+        dms.append(info.DM)
 
     # sort by increasing dm
+    dms = np.array(dms)
     _idxs = np.argsort(dms)
     dms = dms[_idxs]
     total = total[_idxs, :]
