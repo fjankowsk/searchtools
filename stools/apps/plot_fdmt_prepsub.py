@@ -261,6 +261,7 @@ def main():
         window = 30.0  # seconds
         t0 = 0
         t1 = t0 + window
+        pbar = tqdm(total=plot_range[-1])
 
         while t1 < plot_range[-1]:
             axs[4].set_xlim(t0, t1)
@@ -270,6 +271,10 @@ def main():
             )
             t0 = t1
             t1 = t0 + window
+            pbar.update(window)
+
+        pbar.update(plot_range[-1] - pbar.n)
+        pbar.close()
 
     if not args.output:
         # reset zoom for interactive display
