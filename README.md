@@ -35,9 +35,7 @@ This program time-aligns and splices frequency sub-band data together. It works 
 
 ```console
 $ stools-convert-data -h
-usage: stools-convert-data [-h] [-m start end] [-o filename] [--plot] [--rfi] [--rmedian] [--tscrunch TSCRUNCH] [--2dcorr]
-                           [--zdot]
-                           file
+usage: stools-convert-data [-h] [-m start end] [-o filename] [--plot] [--rfi] [--rmedian] [--tscrunch factor] [--2dcorr] [--zdot] file
 
 Convert PSRFITS to SIGPROC filterbank data.
 
@@ -47,17 +45,15 @@ positional arguments:
 optional arguments:
   -h, --help            show this help message and exit
   -m start end, --mask start end
-                        Mask the static frequency range given in MHz from start to end inclusive. Can use several times to
-                        specify multiple frequency ranges. (default: None)
+                        Mask the static frequency range given in MHz from start to end inclusive. Can use several times to specify multiple
+                        frequency ranges. (default: None)
   -o filename, --output filename
                         Name of the output SIGPROC filerbank file. (default: converted.fil)
   --plot                Display the data at each step. (default: False)
   --rfi                 Perform RFI excision. (default: False)
-  --rmedian             Remove a running median from the data in each channel to flatten the baseline and bandpass. (default:
-                        False)
-  --tscrunch TSCRUNCH   Decimate the data in time by this factor. (default: None)
-  --2dcorr              Remove the NenuFAR 6 minute analogue re-pointing jumps by cross-correlating with a 2D impulse template.
-                        (default: False)
+  --rmedian             Remove a running median from the data in each channel to flatten the baseline and bandpass. (default: False)
+  --tscrunch factor     Decimate the data in time by this factor. (default: None)
+  --2dcorr              Remove the NenuFAR 6 minute analogue re-pointing jumps by cross-correlating with a 2D impulse template. (default: False)
   --zdot                Apply the zdot zero-DM filter. (default: False)
 ```
 
@@ -73,9 +69,8 @@ positional arguments:
 optional arguments:
   -h, --help            show this help message and exit
   --mode {default,parkes}
-                        Operating mode. In 'default' mode, it recomputes the starting time by advancing it by the given
-                        NSUBOFFS offsets and resets NSUBOFFS to zero. In 'parkes' mode, it only resets the NSUBOFFS
-                        values to zero. (default: default)
+                        Operating mode. In 'default' mode, it recomputes the starting time by advancing it by the given NSUBOFFS offsets and
+                        resets NSUBOFFS to zero. In 'parkes' mode, it only resets the NSUBOFFS values to zero. (default: default)
 
 This program fixes time-tagging issues in multi-chunk, contiguous PSRFITS search mode data. Contiguous search mode data can be split into several files (data chunks), where the second and further files are identified by non-zero values of the NSUBOFFS keyword in the SUBINT HDU, which specifies the subint offset from the start of the first file. Later files carry the starting time of the first file. Processing software is expected to advance the starting time of the later files by the NSUBOFFS amount. However, in practice, this does not work in DSPSR (May 2026).
 
@@ -89,15 +84,18 @@ Select the operating mode depending on your data.
 
 ```console
 $ stools-plot-fdmt-prepsub -h
-usage: stools-plot-fdmt-prepsub [-h] [-o] [--tscrunch TSCRUNCH] [--window WINDOW]
+usage: stools-plot-fdmt-prepsub [-h] [-c samples] [-l] [-o] [--tscrunch factor] [--window seconds]
 
 Plot a DM trial - time diagram from PRESTO's prepsubband output.
 
 optional arguments:
-  -h, --help           show this help message and exit
-  -o, --output         Output plots to file rather than to screen. (default: False)
-  --tscrunch TSCRUNCH  Decimate the data in time by this factor. (default: None)
-  --window WINDOW      Time window of the running median in seconds. (default: 30.0)
+  -h, --help            show this help message and exit
+  -c samples, --convolve samples
+                        Convolve the time series with a boxcar kernel of this width in samples. (default: None)
+  -l, --loop            Loop over the data in the time domain and output the individual dynamic spectra. (default: False)
+  -o, --output          Output plots to file rather than to screen. (default: False)
+  --tscrunch factor     Decimate the data in time by this factor. (default: None)
+  --window seconds      Time window of the running median in seconds. (default: 30.0)
 ```
 
 ```console
