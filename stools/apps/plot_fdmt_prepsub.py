@@ -238,16 +238,13 @@ def main():
 
     plot_range = np.arange(total.shape[1]) * tsamp
 
-    axs[0].plot(plot_range, total[total.shape[0] - 1, :], color="black", zorder=3)
-    axs[0].set_ylabel("{0:.1f} DM".format(dms[-1]))
+    idxs = [total.shape[0] - 1, total.shape[0] // 2, 0]
 
-    axs[1].plot(plot_range, total[total.shape[0] // 2, :], color="black", zorder=3)
-    axs[1].set_ylabel("{0:.1f} DM".format(dms[len(dms) // 2]))
-    axs[1].sharex(axs[0])
-
-    axs[2].plot(plot_range, total[0, :], color="black", zorder=3)
-    axs[2].set_ylabel("{0:.1f} DM".format(dms[0]))
-    axs[2].sharex(axs[0])
+    for i, idx in enumerate(idxs):
+        axs[i].plot(plot_range, total[idx, :], color="black", zorder=3)
+        axs[i].set_ylabel("{0:.1f} DM".format(dms[idx]))
+        if i > 0:
+            axs[i].sharex(axs[0])
 
     _ampmax = np.max(total, axis=0)
     axs[3].plot(plot_range, _ampmax, color="C0", zorder=3)
