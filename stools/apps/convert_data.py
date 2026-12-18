@@ -87,6 +87,7 @@ def parse_args():
         type=int,
         dest="tscrunch",
         default=None,
+        metavar=("factor"),
         help="Decimate the data in time by this factor.",
     )
 

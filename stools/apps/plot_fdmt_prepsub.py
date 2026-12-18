@@ -39,6 +39,7 @@ def parse_args():
         type=int,
         dest="convolve",
         default=None,
+        metavar=("samples"),
         help="Convolve the time series with a boxcar kernel of this width in samples.",
     )
 
@@ -65,6 +66,7 @@ def parse_args():
         type=int,
         dest="tscrunch",
         default=None,
+        metavar=("factor"),
         help="Decimate the data in time by this factor.",
     )
 
@@ -73,6 +75,7 @@ def parse_args():
         type=float,
         dest="window",
         default=30.0,
+        metavar=("seconds"),
         help="Time window of the running median in seconds.",
     )
 
