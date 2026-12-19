@@ -293,7 +293,7 @@ def main():
                 x=toa,
                 color="tab:red",
                 ls="dashed",
-                ls=2.0,
+                lw=2.0,
                 zorder=7,
             )
 
