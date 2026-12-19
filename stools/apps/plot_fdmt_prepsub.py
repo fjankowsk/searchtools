@@ -288,11 +288,12 @@ def main():
 
     # highlight markfile entries
     if args.markfile is not None:
-        for i in range(len(markfile.index)):
+        for toa in markfile["toa_s_since_start"]:
             axs[4].axvline(
-                x=markfile.loc["toa_s_since_start", i],
+                x=toa,
                 color="tab:red",
                 ls="dashed",
+                ls=2.0,
                 zorder=7,
             )
 
