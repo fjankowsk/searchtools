@@ -147,9 +147,10 @@ def main():
     print("Sampling time: {0:.2f} ms".format(tsamp * 1e3))
 
     # markfile
-    markfile = pd.read_csv(args.markfile)
-    markfile.info()
-    print(markfile.to_string())
+    if args.markfile is not None:
+        markfile = pd.read_csv(args.markfile)
+        markfile.info()
+        print(markfile.to_string())
 
     # running median window length
     print(f"Running median window length: {args.window} s")
@@ -286,13 +287,14 @@ def main():
     )
 
     # highlight markfile entries
-    for i in range(len(markfile.index)):
-        axs[4].axvline(
-            x=markfile.loc["toa_s_since_start", i],
-            color="tab:red",
-            ls="dashed",
-            zorder=7,
-        )
+    if args.markfile is not None:
+        for i in range(len(markfile.index)):
+            axs[4].axvline(
+                x=markfile.loc["toa_s_since_start", i],
+                color="tab:red",
+                ls="dashed",
+                zorder=7,
+            )
 
     axs[4].set_ylabel("Trial DM")
     axs[4].sharex(axs[0])
