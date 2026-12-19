@@ -11,6 +11,7 @@ import sys
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 import numpy as np
+import pandas as pd
 from presto import infodata
 from scipy.ndimage import uniform_filter1d
 from tqdm import tqdm
@@ -50,6 +51,15 @@ def parse_args():
         action="store_true",
         default=False,
         help="Loop over the data in the time domain and output the individual dynamic spectra.",
+    )
+
+    parser.add_argument(
+        "--markfile",
+        type=str,
+        dest="markfile",
+        default=None,
+        metavar=("filename"),
+        help="A CSV file with timestamps to highlight.",
     )
 
     parser.add_argument(
@@ -102,6 +112,12 @@ def check_args(args):
             print(f"Convolve setting invalid: {args.convolve}")
             sys.exit(1)
 
+    # markfile
+    if args.markfile is not None:
+        if not os.path.isfile(args.markfile):
+            print(f"Markfile is invalid: {args.markfile}")
+            sys.exit(1)
+
 
 def main():
     args = parse_args()
@@ -129,6 +145,11 @@ def main():
     info = infodata.infodata(info_file)
     tsamp = info.dt
     print("Sampling time: {0:.2f} ms".format(tsamp * 1e3))
+
+    # markfile
+    markfile = pd.read_csv(args.markfile)
+    markfile.info()
+    print(markfile.to_string())
 
     # running median window length
     print(f"Running median window length: {args.window} s")
@@ -263,6 +284,15 @@ def main():
         extent=extent,
         antialiased=True,
     )
+
+    # highlight markfile entries
+    for i in range(len(markfile.index)):
+        axs[4].axvline(
+            x=markfile.loc["toa_s_since_start", i],
+            color="tab:red",
+            ls="dashed",
+            zorder=7,
+        )
 
     axs[4].set_ylabel("Trial DM")
     axs[4].sharex(axs[0])
