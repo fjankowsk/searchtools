@@ -15,7 +15,7 @@ from tqdm import tqdm
 from your import Your
 from your.formats.filwriter import make_sigproc_object
 
-from stools.cc2d import cross_correlate_2d
+from stools.cc1d import normalized_cross_correlate_1d
 from stools.stats import get_robust_std, running_median
 
 
@@ -549,11 +549,10 @@ def main():
     # assemble the impulse template for the 6-min analogue re-pointing jumps
     if args.twodcorr:
         impulse = get_impulse_template(
-            robj, fch1, foff, shape=(nchan, gulp), idx_middle=gulp // 2, window=True
+            robj, fch1, foff, shape=(nchan, gulp), idx_middle=gulp // 2, window=False
         )
         impulse -= np.mean(impulse)
         impulse /= np.linalg.norm(impulse)
-        impulse_ones = np.ones_like(impulse)
 
     # build static frequency zap mask
     if args.mask is not None:
@@ -608,39 +607,34 @@ def main():
             plot_data_2d(data, "normalised")
 
         if args.twodcorr:
-            # find the 6-min analogue re-pointing jumps by 2d correlating
-            # with a matched boxcar filter in the frequency - time domain
+            # find the 6-min analogue re-pointing jumps by coherent 1D
+            # cross-correlation in parallel along the time axis across channels
             _chunk = data - np.mean(data)
             _chunk /= np.linalg.norm(_chunk)
 
-            s_sum = cross_correlate_2d(_chunk, impulse_ones, mode="same")
-            ss_sum = cross_correlate_2d(_chunk**2, impulse_ones, mode="same")
+            normcorr = normalized_cross_correlate_1d(_chunk, impulse)
 
-            # zero-mean, unit-norm window at each position
-            local_norm = np.sqrt(ss_sum - s_sum**2 / impulse.size)
+            idx_middle = int(np.argmax(normcorr))
+            max_corr = float(normcorr[idx_middle])
+            print("Maximum cross-correlation: {0:.4f}".format(max_corr))
 
-            _corr = cross_correlate_2d(_chunk, impulse, mode="same")
-            normcorr = np.where(local_norm > 1e-12, _corr / local_norm, 0.0)
-            # look at the absolute cross-correlation to find both signal and absorption
-            normcorr = np.abs(normcorr)
-
-            print("Maximum cross-correlation: {0:.4f}".format(np.max(normcorr)))
-            argmax = np.argmax(normcorr)
-            argmax = np.unravel_index(argmax, normcorr.shape)
-            idx_middle = argmax[1]
-
-            snr_corr = np.max(normcorr) / get_robust_std(normcorr, axis=None)
+            snr_corr = max_corr / get_robust_std(normcorr, axis=None)
             print(f"Correlation S/N: {snr_corr:.2f}")
 
             if args.plot:
                 plot_data_2d(data, "data")
                 plot_data_2d(impulse, "template")
-                plot_data_2d(normcorr, "correlation", showmax=True)
+                fig, ax = plt.subplots()
+                ax.plot(normcorr)
+                ax.axvline(idx_middle, color="tab:red", linestyle="--")
+                ax.set_title("correlation")
+                ax.set_xlabel("Time sample")
+                plt.show()
                 _shift = -1 * (gulp // 2 - idx_middle)
                 _impulse_shifted = np.roll(impulse.copy(), _shift, axis=1)
                 plot_data_2d(data, "template overplotted", template=_impulse_shifted)
 
-            if np.max(normcorr) > 0.12:
+            if max_corr > 0.12:
                 # remove the time samples corresponding to the maximum sweep
                 # in the lowest frequency channel
                 # we remove the entire box, because neighboring samples are affected
