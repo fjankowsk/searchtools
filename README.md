@@ -35,7 +35,7 @@ This program time-aligns and splices frequency sub-band data together. It works 
 
 ```console
 $ stools-convert-data -h
-usage: stools-convert-data [-h] [-m start end] [-o filename] [--plot] [--rfi] [--rmedian] [--tscrunch factor] [--2dcorr] [--zdot] file
+usage: stools-convert-data [-h] [-m start end] [-o filename] [--plot] [--rfi] [--rmedian] [--tscrunch factor] [--overlap seconds] [--2dcorr] [--zdot] file
 
 Convert PSRFITS to SIGPROC filterbank data.
 
@@ -53,9 +53,21 @@ optional arguments:
   --rfi                 Perform RFI excision. (default: False)
   --rmedian             Remove a running median from the data in each channel to flatten the baseline and bandpass. (default: False)
   --tscrunch factor     Decimate the data in time by this factor. (default: None)
+  --overlap seconds     Overlap adjacent gulps by this many seconds (automatic for --rmedian and --2dcorr, 0 to disable). (default: None)
   --2dcorr              Remove the NenuFAR 6 minute analogue re-pointing jumps by cross-correlating with a 2D impulse template. (default: False)
   --zdot                Apply the zdot zero-DM filter. (default: False)
 ```
+
+For example, `stools-convert-data --overlap 10 observation.fits` reads 50-second
+gulps starting at 0, 40, 80 seconds and so on. Cleaning uses the entire gulp.
+The output switches from one gulp to the next halfway through the overlap,
+so each sample is written once.
+
+By default, the overlap covers the running median window with `--rmedian`
+or the widest dispersed impulse with `--2dcorr`. The larger width wins when
+both are enabled. Other conversions use disjoint gulps unless you specify
+`--overlap`. Each half of the overlap rounds up to a whole output time bin.
+With `--tscrunch`, only an incomplete final bin is dropped.
 
 ```console
 $ stools-fix-chunks -h

@@ -17,6 +17,7 @@ from your.formats.filwriter import make_sigproc_object
 
 from stools.cc2d import cross_correlate_2d
 from stools.stats import get_robust_std, running_median
+from stools.gulps import iter_gulps
 
 
 def parse_args():
@@ -92,6 +93,13 @@ def parse_args():
     )
 
     parser.add_argument(
+        "--overlap",
+        type=float,
+        metavar="seconds",
+        help="Overlap adjacent gulps by this many seconds (automatic for --rmedian and --2dcorr, 0 to disable).",
+    )
+
+    parser.add_argument(
         "--2dcorr",
         dest="twodcorr",
         action="store_true",
@@ -121,6 +129,11 @@ def check_args(args):
     args: populated namespace
         The commandline arguments.
     """
+
+    if args.tscrunch is not None and args.tscrunch < 1:
+        sys.exit("--tscrunch must be positive.")
+    if args.overlap is not None and (not np.isfinite(args.overlap) or args.overlap < 0):
+        sys.exit("--overlap must be finite and non-negative.")
 
     # frequency mask
     if args.mask is not None:
@@ -478,10 +491,8 @@ def main():
             telescope_id = 0  # fake
             machine_id = 0  # fake
 
-    if args.tscrunch is not None:
-        tsamp = robj.your_header.tsamp * args.tscrunch
-    else:
-        tsamp = robj.your_header.tsamp
+    factor = args.tscrunch or 1
+    tsamp = robj.your_header.tsamp * factor
 
     sigproc_obj = make_sigproc_object(
         rawdatafile=args.outfile,
@@ -507,8 +518,6 @@ def main():
         za_start=-1,
     )
 
-    sigproc_obj.write_header(args.outfile)
-
     # data processing gulp size
     gulp_time = 50.0  # in seconds
     gulp = int(np.ceil(gulp_time / robj.your_header.tsamp))
@@ -517,25 +526,23 @@ def main():
         gulp -= 1
     assert gulp % 2 == 0
 
-    if args.tscrunch is not None:
-        while gulp % args.tscrunch > 0:
-            gulp -= 1
-
-        assert gulp % args.tscrunch == 0
+    gulp -= gulp % factor
     print(
         "Gulp size: {0} samples, {1:.1f} seconds".format(
             gulp, gulp * robj.your_header.tsamp
         )
     )
-    istart = 0
     nchan = robj.your_header.nchans
-    nspectra = robj.nspectra()
-    pbar = tqdm(total=nspectra)
+    nspectra = int(robj.nspectra())
+    if gulp < factor or nspectra < factor:
+        sys.exit("A gulp and the input must each contain at least one time bin.")
 
     # running median window size for baseline flattening
+    overlap = 0
     if args.rmedian:
         rmedian_window = 20.0  # in seconds
         mparams = {"window": int(np.ceil(rmedian_window / robj.your_header.tsamp))}
+        overlap = 2 * (mparams["window"] // 2)
         print(
             "Running median window size: {0} samples, {1:.1f} seconds".format(
                 mparams["window"], mparams["window"] * robj.your_header.tsamp
@@ -548,6 +555,13 @@ def main():
 
     # assemble the impulse template for the 6-min analogue re-pointing jumps
     if args.twodcorr:
+        # Allow for the widest sweep, in the lowest frequency channel.
+        f_hi = fch1 + (nchan - 1) * foff
+        f_lo = f_hi + foff
+        sweep_end = 0.5 * get_dm_smearing(f_lo, f_hi, coherent_dm)
+        delta_sweep = int(np.ceil(sweep_end / robj.your_header.tsamp))
+        overlap = max(overlap, 2 * delta_sweep)
+
         impulse = get_impulse_template(
             robj, fch1, foff, shape=(nchan, gulp), idx_middle=gulp // 2, window=True
         )
@@ -569,14 +583,17 @@ def main():
 
         print(f"Static frequency zap mask: {freqzapmask}")
 
+    if args.overlap is not None:
+        overlap = int(np.ceil(args.overlap / robj.your_header.tsamp))
+
     # determine these from the first gulp
     data_offset = None
     data_scale = None
 
-    while istart < nspectra:
+    pbar = tqdm(total=nspectra)
+    for istart, nsamp, keep in iter_gulps(nspectra, gulp, overlap, factor):
         # always produce total intensity data
-        data = robj.get_data(nstart=istart, nsamp=gulp, pol=0, npoln=1)
-        nsamp = data.shape[0]
+        data = robj.get_data(nstart=istart, nsamp=nsamp, pol=0, npoln=1)
 
         # data in TF order
         assert data.shape[0] == nsamp
@@ -645,11 +662,6 @@ def main():
                 # in the lowest frequency channel
                 # we remove the entire box, because neighboring samples are affected
                 # even in the high-frequency part of the band
-                f_hi = fch1 + (nchan - 1) * foff
-                f_lo = f_hi + foff
-                sweep_end = 0.5 * get_dm_smearing(f_lo, f_hi, coherent_dm)
-                delta_sweep = int(np.ceil(sweep_end / robj.your_header.tsamp))
-
                 # left side
                 idx_start = idx_middle - delta_sweep
                 if idx_start < 0:
@@ -698,26 +710,18 @@ def main():
         # normalise again after rfi excision
         data, _, _ = normalise(data)
 
-        # determine data offset and scale from the first gulp
+        # initialise the output and determine its scale from the first gulp
         if data_offset is None:
+            sigproc_obj.write_header(args.outfile)
             data_offset = np.median(data)
             data_max = np.quantile(data, 0.99)
             zero_offset = 2 ** (nbit - 1) - 0.5
             data_scale = (data_max - data_offset) / (zero_offset - 0.5)
 
-        # decimate the FT data in time
-        if args.tscrunch is not None:
-            if nsamp % args.tscrunch > 0:
-                print(f"Last gulp detected of sample size: {nsamp}")
-                last_gulp = nsamp
-                while last_gulp % args.tscrunch > 0:
-                    last_gulp -= 1
-
-                assert last_gulp % args.tscrunch == 0
-                print(f"Last gulp truncated to sample size: {last_gulp}")
-                data = data[:, 0 : last_gulp - 1]
-
-            data = decimate_2d(data, f0=1, f1=args.tscrunch)
+        # Clean the whole gulp, then write each time bin only once.
+        data = data[:, keep]
+        if factor > 1:
+            data = decimate_2d(data, f0=1, f1=factor)
 
         # convert to integers
         data_int = convert_to_integer(
@@ -732,8 +736,7 @@ def main():
         data_int = data_int.T
         sigproc_obj.append_spectra(data_int, args.outfile)
 
-        istart += gulp
-        pbar.update(istart - pbar.n)
+        pbar.update(keep.stop - keep.start)
 
     pbar.update(nspectra - pbar.n)
     pbar.close()
